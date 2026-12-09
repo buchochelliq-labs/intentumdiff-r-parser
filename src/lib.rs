@@ -291,6 +291,31 @@ export!(RParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        RParser::process(source.to_string(), "r".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        RParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("code.r", "", "r"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "r",
+        language_ids: ["r"],
+        samples: [
+            &RParser::example("r".to_string()).old,
+            &RParser::example("r".to_string()).new,
+        ],
+        exported_grammar_id: RParser::grammar_id,
+        exported_language_ids: RParser::language_ids,
+    }
     use crate::exports::intentdiff::plugin::parser::Guest;
     use intentumdiff_plugin_sdk::testing as t;
 
